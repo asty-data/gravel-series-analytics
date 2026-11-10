@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>РГС — презентация</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@700&family=Golos+Text:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 16:9 слайды для печати в PDF через headless Chrome */
+@page { size: 1280px 720px; margin: 0; }
+:root {
+  --bg: #f4f5f2; --surface: #ffffff; --ink: #151917; --ink-2: #4f5753; --ink-3: #848b87;
+  --line: #e1e4df; --accent: #1f5c4a; --s1: #2a78d6; --s2: #eb6834;
+  --f-display: "PT Sans Narrow", "Arial Narrow", sans-serif;
+  --f-body: "Golos Text", "PT Sans", "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide { width: 1280px; height: 720px; padding: 52px 64px 44px; position: relative; overflow: hidden; page-break-after: always;
+         display: grid; grid-template-rows: auto 1fr; gap: 22px; background: var(--bg); }
+.slide:last-child { page-break-after: auto; }
+.eyebrow { font-family: var(--f-mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+h1, h2 { font-family: var(--f-display); text-transform: uppercase; margin: 0; line-height: .95; letter-spacing: .01em; }
+h1 { font-size: 92px; }
+h2 { font-size: 46px; max-width: 1100px; }
+p, li { font-size: 19px; line-height: 1.45; color: var(--ink-2); margin: 0; }
+b { color: var(--ink); }
+.foot { position: absolute; left: 64px; right: 64px; bottom: 18px; display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); }
+.two { display: grid; grid-template-columns: 1.55fr 1fr; gap: 36px; align-items: center; min-height: 0; }
+.two img { width: 100%; max-height: 500px; object-fit: contain; background: #fcfcfb; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.points { display: grid; gap: 16px; list-style: none; padding: 0; margin: 0; }
+.points li { padding-left: 20px; position: relative; }
+.points li::before { content: ""; position: absolute; left: 0; top: .7em; width: 10px; height: 2px; background: var(--accent); }
+.verdict { background: var(--accent); color: #fff; border-radius: 10px; padding: 16px 20px; font-size: 18.5px; line-height: 1.4; }
+.verdict b { color: #fff; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.kpi .v { font-family: var(--f-display); font-size: 58px; line-height: 1; }
+.kpi .l { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+th { font-family: var(--f-mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 500; }
+td b { color: var(--ink); }
+.route { display: flex; gap: 0; margin-top: 34px; position: relative; }
+.route::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; border-top: 2px dashed var(--ink-3); opacity: .55; }
+.route div { flex: 1; padding-top: 24px; position: relative; font-size: 14px; color: var(--ink-2); }
+.route div::before { content: ""; position: absolute; top: 0; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
+.route b { display: block; font-size: 15px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 8px; align-content: start; }
+.card h3 { margin: 0; font-size: 19px; }
+.card p { font-size: 16px; }
+</style>
+</head>
+<body>
+<section class="slide" style="grid-template-rows: 1fr auto;">
+  <div style="align-self:end">
+    <div class="eyebrow">Продуктовая аналитика · сезоны 2023–2026</div>
+    <h1>Русская гравийная<br>серия как продукт</h1>
+    <p style="font-size:24px;margin-top:22px;max-width:960px">Рост, удержание, aha-момент, календарь и география этапов — по открытому архиву протоколов</p>
+    <div class="route">
+      <div><b>Спортмарафон</b>июнь · Центр</div><div><b>Царь Грейдер</b>июнь · С-З</div><div><b>SHULZ</b>июль · С-З</div>
+      <div><b>Gravel Instinct</b>июль · Центр</div><div><b>Моддер / Ардор</b>июль · С-З</div><div style="opacity:.6"><b>Покрова</b>август · вне рейтинга</div><div><b>Fury Road</b>август · С-З</div>
+    </div>
+  </div>
+  <p style="font-size:17px">Подготовил: <b>Царегородский Александр</b> · аналитик данных · 2026</p>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">Задача и данные</div><h2>Гонщик — пользователь, старт — сессия, сезон — период</h2></div>
+  <div style="display:grid;gap:24px;align-content:start">
+    <p style="max-width:1080px"><b>Заказчик</b> — объединение организаторов серии. <b>Решение:</b> куда вкладывать усилия между сезонами —
+      в привлечение новичков, в их удержание, в календарь или в связку этапов.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">28</div><div class="l">этапов за 2023–2026</div></div>
+      <div class="kpi"><div class="v">6 279</div><div class="l">результатов из протоколов</div></div>
+      <div class="kpi"><div class="v">2 972</div><div class="l">гонщика после сведения дублей имён</div></div>
+      <div class="kpi"><div class="v">1 / 2 450</div><div class="l">не склеен при сверке с ID гонщиков на сайте</div></div>
+    </div>
+    <p style="max-width:1080px"><b>Почему с 2023 года:</b> до этого — 1–2 гонки в год; с 2023-го проходит тот же набор из 6–8 гонок, а в 2025-м они официально объединены в серию.
+      Места и даты этапов собраны вручную по сайтам и каналам организаторов. Стек: Python, DuckDB + SQL, statsmodels, дашборд.</p>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">География</div><h2>Серия — это два кластера в 600 км друг от друга</h2></div>
+  <div class="two">
+    <img src="../reports/figures/03_map.png" alt="">
+    <div style="display:grid;gap:18px">
+      <ul class="points">
+        <li><b>Северо-Запад:</b> Царь Грейдер, SHULZ, Моддер/Ардор, Fury Road.</li>
+        <li><b>Центр:</b> Спортмарафон Фест, Gravel Instinct, Покрова.</li>
+        <li><b>Моддер и Ардор — одна гонка</b> у станции Петяярви (с 2025 года — ARDOR GRAVEL RACE); Fury Road — в 3 км от неё.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">Календарь</div><h2>Чередование регионов — правильное решение</h2></div>
+  <div class="two">
+    <img src="../reports/figures/02_calendar.png" alt="">
+    <div style="display:grid;gap:18px">
+      <ul class="points">
+        <li>С 2025 года этапы идут каждую неделю, регионы чередуются: в каждом регионе этап раз в 2–3 недели.</li>
+        <li>Если поставить подряд один регион, потом другой, его этапы пойдут через неделю, как в 2024 году. Тогда общих участников было <b>19–42%</b>, сейчас <b>47–64%</b>.</li>
+        <li>В 2024 году SHULZ и Gravel Instinct прошли в один день. Покрова в 2026-м вне рейтинга (пустой кружок).</li>
+      </ul>
+      <div class="verdict"><b>Рекомендация:</b> этапы одного региона — не чаще раза в 2 недели, без совпадений дат.</div>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>4</span></div>
+</section>
+<section class="slide">
+  <div><div class="eyebrow">Регионы</div><h2>Кто катается только в Центре, в полный зачёт не попадает</h2></div>
+  <div style="display:grid;gap:18px;align-content:start">
+    <img src="../reports/figures/03a_regions.png" alt="" style="width:100%;max-height:330px;object-fit:contain;background:#fcfcfb;border:1px solid var(--line);border-radius:10px;padding:10px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+      <p>Полный зачёт — 4 рейтинговые гонки, а рейтинговых этапов 4 под Петербургом и 2 в Центре. В зачёте 2026 года <b>77 человек: 48 ездили в оба региона,
+        29 — только на Северо-Западе, из 648 гонщиков «только Центр» — никого</b>.</p>
+      <div class="verdict"><b>Предложение:</b> зачёты «Север» и «Центр» с порогом 2 этапа своего региона (совпадает с aha-моментом).
+        В борьбе окажутся 143 гонщика в «Центре» и 356 в «Севере».</div>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>5</span></div>
+</section>
+
+
+<section class="slide">
+  <div><div class="eyebrow">Рост</div><h2>Аудитория ×3,9, частота стартов ×1,3</h2></div>
+  <div class="two">
+    <img src="../reports/figures/01_history.png" alt="">
+    <div style="display:grid;gap:18px">
+      <ul class="points">
+        <li>468 участников в 2023 году → <b>1 814</b> в 2026-м.</li>
+        <li>1,15 → <b>1,54</b> старта на гонщика; 2+ этапа — 12% → 31%.</li>
+        <li><b>38%</b> аудитории 2026 года вернулись с прошлого сезона.</li>
+        <li>В оба региона ездят 12% гонщиков (было 3%).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">Удержание</div><h2>На следующий сезон возвращается почти каждый второй новичок</h2></div>
+  <div class="two">
+    <img src="../reports/figures/04_cohorts.png" alt="">
+    <div style="display:grid;gap:18px">
+      <ul class="points">
+        <li>Retention +1 сезона: <b>35% → 51% → 45%</b>, хотя когорты выросли в 2,5 раза.</li>
+        <li>Просадка 2025 года объясняется размером когорты (854 новичка против 386) — метрику стоит мониторить.</li>
+        <li>Кто остался на второй сезон, тот держится: 35% → 32% → 31%.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">Aha-момент</div><h2>Кто в первом сезоне проехал вторую гонку, тот почти наверняка вернётся</h2></div>
+  <div class="two">
+    <img src="../reports/figures/05_aha_moment.png" alt="">
+    <div style="display:grid;gap:18px">
+      <ul class="points">
+        <li>1 гонка в первом сезоне — возвращаются <b>40%</b>, 2 гонки — <b>65%</b>, 3 и больше — <b>82%</b>.</li>
+        <li>Финиш в хвосте протокола снижает шансы (38% против 48%). Дистанция, пол и регион почти не влияют.</li>
+      </ul>
+      <div class="verdict"><b>Вывод:</b> главный рычаг удержания — довести новичка до второго старта в том же сезоне.</div>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>8</span></div>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">Статистическая проверка</div><h2>Эффект устойчив, но причинность нужно доказать экспериментом</h2></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:36px;align-content:start">
+    <div style="display:grid;gap:14px;align-content:start">
+      <table>
+        <tr><th>Фактор</th><th>OR: год</th><th>OR: год + этап</th></tr>
+        <tr><td><b>2+ старта</b></td><td><b>2,69</b> [1,98–3,64]</td><td><b>2,92</b> [2,12–4,03]</td></tr>
+        <tr><td>Длинная дистанция</td><td>1,50 [1,20–1,87]</td><td>1,27, незначимо</td></tr>
+        <tr><td>Последняя четверть</td><td>0,68 [0,54–0,85]</td><td>0,67 [0,53–0,84]</td></tr>
+        <tr><td>Женщина</td><td>0,84, незначимо</td><td>0,83, незначимо</td></tr>
+      </table>
+      <p style="font-size:16px">Логистическая регрессия. Вторая модель исключает объяснение «дело в этапе, а не в числе стартов».
+        Самоотбор по мотивации в протоколах не виден, поэтому нужен тест.</p>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <table>
+        <tr><th colspan="2">Дизайн A/B-теста</th></tr>
+        <tr><td>Воздействие</td><td>промокод на следующий этап своего региона для финишёров первого старта</td></tr>
+        <tr><td>Основная метрика</td><td>доля новичков с 2+ стартами в сезоне (база <b>19,1%</b>)</td></tr>
+        <tr><td>Вторичная / защитная</td><td>возврат в след. сезоне / выручка с новичка</td></tr>
+        <tr><td>Мощность</td><td>~850 новичков за сезон, 50/50 → <b>MDE ≈ 9 п.п.</b>; для +5 п.п. — два сезона</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>9</span></div>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">Экосистема</div><h2>Чем ближе этапы, тем больше у них общих гонщиков</h2></div>
+  <div class="two">
+    <img src="../reports/figures/07_distance_overlap.png" alt="">
+    <div style="display:grid;gap:18px">
+      <ul class="points">
+        <li>Расстояние объясняет <b>~70% разброса</b> общей аудитории пар этапов.</li>
+        <li>Fury Road – SHULZ: 19% общих участников при интервале в неделю (2024) → 47% после переноса на август (2026).</li>
+        <li>Gravel Instinct переехал в Тверскую обл. — общая аудитория с Покровой упала с 39% до 28%.</li>
+      </ul>
+      <div class="verdict"><b>Действие:</b> разводить этапы одного региона на 2–3 недели и растить переходы между регионами.</div>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>10</span></div>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">Точки входа</div><h2>Этапы по-разному приводят людей в серию</h2></div>
+  <div class="two">
+    <img src="../reports/figures/06_entry_points.png" alt="">
+    <div style="display:grid;gap:18px">
+      <ul class="points">
+        <li>Лучше всего удерживают новичков <b>Покрова (55%)</b> и <b>Царь Грейдер (51%)</b>. Покрова с 2026 года вне рейтинга серии — аргумент вернуть её.</li>
+        <li>Хуже всех — <b>Спортмарафон Фест (34%)</b>: мультиспортивный фестиваль с короткими дистанциями.</li>
+        <li>Лидеры есть в обоих регионах — дело не в географии.</li>
+      </ul>
+      <div class="verdict"><b>Действие:</b> разобрать, что делают лидеры после гонки, и перенести практики на остальные этапы.</div>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>11</span></div>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">Дистанции</div><h2>Короткая дистанция — отдельный продукт, а не ступенька</h2></div>
+  <div class="two">
+    <img src="../reports/figures/09_distance_funnel.png" alt="">
+    <div style="display:grid;gap:18px">
+      <ul class="points">
+        <li>С короткой на следующий сезон возвращаются <b>37%</b>, с длинной — 51%.</li>
+        <li>Из вернувшихся на длинную выходит лишь <b>21%</b>.</li>
+        <li>Окно наблюдения выровнено (первый сезон + следующий). Без выравнивания получалось 53%.</li>
+      </ul>
+      <div class="verdict"><b>Действие:</b> растить удержание короткой дистанции отдельно.</div>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>12</span></div>
+</section>
+<section class="slide">
+  <div><div class="eyebrow">Кто гоняется</div><h2>Женщин 17–19%, на короткой дистанции они возвращаются реже</h2></div>
+  <div style="display:grid;gap:18px;align-content:start">
+    <img src="../reports/figures/09a_gender.png" alt="" style="width:100%;max-height:320px;object-fit:contain;background:#fcfcfb;border:1px solid var(--line);border-radius:10px;padding:10px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+      <p>Женщины — 23% стартов на короткой дистанции и 13% на длинной. На длинной они возвращаются так же, как мужчины (51% и 50%),
+        на короткой — реже: <b>31% против 39%</b>. Возраст в протоколах не публикуется, поэтому его проанализировать нельзя.</p>
+      <div class="verdict"><b>Действие:</b> удерживать женщин на короткой дистанции — отдельный зачёт, женские группы, следующая цель после первой гонки.</div>
+    </div>
+  </div>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>13</span></div>
+</section>
+
+
+<section class="slide">
+  <div><div class="eyebrow">Выводы</div><h2>Главное за четыре сезона</h2></div>
+  <table style="font-size:17px">
+    <tr><th style="width:24%">Что</th><th>Вывод</th></tr>
+    <tr><td><b>Рост</b></td><td>Аудитория ×3,9 (468 → 1 814), 1,54 старта на гонщика; 38% аудитории 2026 года — вернувшиеся</td></tr>
+    <tr><td><b>Удержание</b></td><td>На следующий сезон возвращается 35–51% новичков</td></tr>
+    <tr><td><b>Aha-момент</b></td><td>Вторая гонка в первом сезоне: возврат 40% → 65%, шансы ×2,7–2,9 с поправкой на год и этап</td></tr>
+    <tr><td><b>Регионы</b></td><td>Два кластера в 600 км; из 648 гонщиков «только Центр» в полном зачёте никого</td></tr>
+    <tr><td><b>Календарь</b></td><td>Общую аудиторию этапов определяет расстояние; этапы одного региона через неделю делят аудиторию хуже</td></tr>
+    <tr><td><b>Входы и дистанции</b></td><td>Покрова и Царь Грейдер лучше всех приводят новичков; короткая дистанция — отдельный продукт</td></tr>
+    <tr><td><b>Женщины</b></td><td>17–19% участников; на короткой дистанции возвращаются реже мужчин</td></tr>
+  </table>
+  <div class="foot"><span>РГС · продуктовая аналитика 2023–2026</span><span>14</span></div>
+</section>
+
+<section class="slide">
+  <div><div class="eyebrow">Итоги</div><h2>Рекомендации заказчику</h2></div>
+  <div style="display:grid;gap:22px;align-content:start">
+    <div class="grid3">
+      <div class="card"><h3>1. Второй старт</h3><p>A/B-тест промокода на следующий этап своего региона для финишёров первой гонки.</p></div>
+      <div class="card"><h3>2. Региональные зачёты</h3><p>«Север» и «Центр» с порогом 2 этапа; вернуть Покрову в рейтинг — в Центре станет 3 этапа.</p></div>
+      <div class="card"><h3>3. Календарь</h3><p>Сохранить чередование регионов: этапы одного региона не чаще раза в 2 недели, без совпадений дат.</p></div>
+      <div class="card"><h3>4. Короткая дистанция</h3><p>Отдельный продукт: удержание, особенно у женщин (31% против 39% у мужчин).</p></div>
+      <div class="card"><h3>5. Точки входа</h3><p>Перенести практики Покровы и Царь Грейдера на остальные этапы.</p></div>
+      <div class="card" style="border-style:dashed"><h3>Идея: онлайн-квалификации</h3><p>Сезон онлайн-гонок в Strava для других регионов (например, Поволжье); победитель получает бесплатный слот на этап РГС.</p></div>
+    </div>
+    <p style="font-size:16px"><b>Ограничения.</b> Гонщики сведены по имени, тёзки ~0,3%. Сходы и неявки есть не во всех протоколах.
+      Часть координат и одна дата приблизительны. Нет возраста, места жительства и цены слота. Рекомендации — гипотезы для проверки, а не доказанная причинность.</p>
+  </div>
+  <div class="foot"><span>Код, данные и интерактивный дашборд — в репозитории проекта</span><span>15</span></div>
+</section>
+
+</body>
+</html>

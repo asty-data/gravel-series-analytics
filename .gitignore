@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+# сырые протоколы с именами участников в репозиторий не попадают
+data/raw/
+data/processed/
+*.duckdb
+exports/

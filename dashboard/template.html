@@ -1,0 +1,734 @@
+<meta charset="utf-8">
+<title>Гравийная серия в цифрах</title>
+<meta name="description" content="Продуктовая аналитика Русской гравийной серии 2018–2026: рост, удержание, aha-момент, пересечение аудиторий этапов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@700&family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: одна колонка-«трасса» до 1120px; сверху календарь этапов как линия маршрута, ниже секции-вопросы с выводом и графиком */
+:root {
+  --bg: #f4f5f2;
+  --surface: #ffffff;
+  --ink: #151917;
+  --ink-2: #4f5753;
+  --ink-3: #848b87;
+  --line: #e1e4df;
+  --accent: #1f5c4a;          /* ельник вдоль грейдера */
+  --accent-soft: #dfece6;
+  --s1: #2a78d6;              /* вернувшиеся / основная серия */
+  --s2: #eb6834;              /* новички */
+  --s3: #1baf7a;              /* вернулись после перерыва */
+  --muted-bar: #b9bdb6;
+  --heat: 42, 120, 214;       /* rgb для тепловых карт */
+  --tip-bg: #151917;
+  --tip-fg: #f4f5f2;
+  --f-display: "PT Sans Narrow", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "Golos Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111413; --surface: #181c1a; --ink: #edf0ed; --ink-2: #b3bab6; --ink-3: #7f8783;
+    --line: #2a302d; --accent: #66bd9f; --accent-soft: #1d2c26;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --muted-bar: #4a504c; --heat: 57, 135, 229;
+    --tip-bg: #edf0ed; --tip-fg: #111413; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111413; --surface: #181c1a; --ink: #edf0ed; --ink-2: #b3bab6; --ink-3: #7f8783;
+  --line: #2a302d; --accent: #66bd9f; --accent-soft: #1d2c26;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --muted-bar: #4a504c; --heat: 57, 135, 229;
+  --tip-bg: #edf0ed; --tip-fg: #111413; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+       padding-inline: 16px; padding-block: 0 64px; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 56px; }
+h1, h2, .display { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(40px, 7vw, 76px); line-height: .92; }
+h2 { font-size: clamp(24px, 3.4vw, 34px); line-height: 1; }
+p { margin: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.lede { color: var(--ink-2); max-width: 64ch; font-size: 16.5px; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- header ---------- */
+header { display: grid; gap: 22px; padding-top: 40px; }
+.route { position: relative; padding: 26px 0 4px; overflow-x: auto; }
+.route ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(92px, 1fr)); position: relative; min-width: 660px; }
+.route ol::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; border-top: 2px dashed var(--ink-3); opacity: .55; }
+.route li { position: relative; display: grid; gap: 2px; padding-top: 22px; font-size: 13px; }
+.route li::before { content: ""; position: absolute; top: 1px; left: 0; width: 14px; height: 14px; border-radius: 50%;
+                    background: var(--surface); border: 3px solid var(--dot, var(--accent)); }
+.route .km { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-3); }
+.route b { font-weight: 600; line-height: 1.2; }
+.route li.off::before { background: var(--surface); border-style: dashed; }
+.route .tag { font-size: 11px; color: var(--ink-3); }
+.route-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-3); margin-top: 10px; }
+.route-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.kpi .v { font-family: var(--f-display); font-size: 44px; line-height: 1; }
+.kpi .l { color: var(--ink-2); font-size: 13.5px; line-height: 1.35; }
+.kpi .d { font-family: var(--f-mono); font-size: 12px; color: var(--accent); }
+
+/* ---------- sections ---------- */
+section { display: grid; gap: 18px; }
+.head { display: grid; gap: 8px; max-width: 760px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.chart-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.chart-sub { color: var(--ink-3); font-size: 12.5px; margin-bottom: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin-bottom: 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.takeaways { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.takeaways li { padding-left: 18px; position: relative; color: var(--ink-2); max-width: 70ch; }
+.takeaways li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 2px; background: var(--accent); }
+.takeaways b { color: var(--ink); font-weight: 600; }
+svg text { font-family: var(--f-body); }
+.scroll { overflow-x: auto; }
+
+/* heat tables */
+table.heat { border-collapse: separate; border-spacing: 3px; font-size: 13px; width: 100%; }
+table.heat th { font-weight: 500; color: var(--ink-2); text-align: right; padding: 4px 8px; white-space: nowrap; font-size: 12.5px; }
+table.heat thead th { text-align: center; color: var(--ink-3); font-family: var(--f-mono); font-size: 11.5px; }
+table.heat td { text-align: center; padding: 9px 4px; border-radius: 4px; min-width: 46px; cursor: default; transition: outline-color .15s; outline: 2px solid transparent; }
+table.heat td.empty { background: transparent; }
+table.heat td.self { color: var(--ink-3); }
+table.heat td:hover { outline-color: var(--ink); }
+table.ov thead th { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; height: 128px; vertical-align: bottom; font-family: var(--f-body); font-size: 12px; color: var(--ink-2); }
+table.ov.hl td { opacity: .35; }
+table.ov.hl td.on { opacity: 1; }
+
+/* small multiples */
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 22px; }
+.panel h4 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
+.cols { display: flex; align-items: flex-end; gap: 8px; height: 170px; border-bottom: 1px solid var(--line); position: relative; }
+.cols .base { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--ink-3); opacity: .7; pointer-events: none; }
+.col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; cursor: default; }
+.col .bar { width: 100%; max-width: 54px; border-radius: 4px 4px 0 0; }
+.col .val { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+.col-labels { display: flex; gap: 8px; margin-top: 6px; }
+.col-labels span { flex: 1; text-align: center; font-size: 11.5px; color: var(--ink-2); line-height: 1.25; min-width: 0; }
+.col-labels small { display: block; color: var(--ink-3); font-family: var(--f-mono); font-size: 10.5px; }
+
+/* horizontal bars */
+.hbars { display: grid; gap: 9px; }
+.hrow { display: grid; grid-template-columns: minmax(110px, 170px) 1fr; gap: 12px; align-items: center; font-size: 13.5px; cursor: default; }
+.hrow .name { color: var(--ink-2); text-align: right; line-height: 1.2; }
+.htrack { position: relative; height: 24px; }
+.hbar { height: 100%; border-radius: 0 4px 4px 0; display: flex; align-items: center; }
+.hbar span { position: absolute; font-weight: 700; font-size: 13px; padding-left: 8px; white-space: nowrap; }
+.hbar span small { font-weight: 400; color: var(--ink-3); font-family: var(--f-mono); font-size: 11px; margin-left: 6px; }
+.hbase { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px dashed var(--ink-3); opacity: .7; }
+
+.note { font-size: 13px; color: var(--ink-3); max-width: 80ch; }
+footer { border-top: 1px solid var(--line); padding-top: 22px; display: grid; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
+footer .cols2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px 32px; }
+
+
+/* aha */
+.aha-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 820px) { .aha-grid { grid-template-columns: 1fr; } }
+.aha-row { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; margin-top: 18px; cursor: default; }
+.aha-row .lbl { font-size: 15px; font-weight: 600; text-align: right; line-height: 1.2; }
+.aha-row .lbl small { display: block; font-weight: 400; color: var(--ink-3); font-family: var(--f-mono); font-size: 11px; margin-top: 2px; }
+.aha-track { height: 44px; background: var(--bg); border-radius: 6px; position: relative; }
+.aha-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 12px;
+           font-family: var(--f-display); font-size: 28px; color: #fff; }
+.aha-scale { display: flex; justify-content: space-between; margin: 8px 0 0 134px; font-size: 11.5px; color: var(--ink-3); font-family: var(--f-mono); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+.checks .mk { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; }
+.checks b { color: var(--ink); }
+
+
+/* regions */
+.reg-years { display: flex; gap: 18px; align-items: flex-end; height: 220px; border-bottom: 1px solid var(--line); padding-top: 18px; }
+.ry { flex: 1; display: flex; flex-direction: column; height: 100%; }
+.ry-bars { flex: 1; display: flex; gap: 6px; align-items: flex-end; }
+.ry-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
+.ry-col span { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+.ry-col i { display: block; width: 100%; }
+.ry-stack { width: 100%; display: flex; flex-direction: column; gap: 2px; border-radius: 4px 4px 0 0; overflow: hidden; }
+.ry-y { text-align: center; font-size: 12.5px; color: var(--ink-2); padding-top: 6px; margin-bottom: -26px; }
+.reg-years { margin-bottom: 28px; }
+.reg-rows { display: grid; gap: 16px; margin-top: 8px; }
+.rr { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; cursor: default; }
+.rr-l { font-size: 13px; color: var(--ink-2); text-align: right; line-height: 1.25; }
+.rr-bar { display: flex; height: 38px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.rr-bar i { display: flex; align-items: center; justify-content: center; color: #fff; font-style: normal; font-weight: 700; font-size: 13px; min-width: 26px; }
+
+/* summary */
+.sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.sum { display: grid; gap: 6px; align-content: start; }
+.sum-n { font-family: var(--f-display); font-size: 34px; line-height: 1; color: var(--accent); }
+.sum b { font-size: 15px; }
+.sum p { font-size: 13.5px; color: var(--ink-2); }
+.sum.idea { border-style: dashed; }
+
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--tip-bg); color: var(--tip-fg); padding: 8px 10px; border-radius: 6px;
+       font-size: 12.5px; line-height: 1.4; max-width: 260px; opacity: 0; transition: opacity .12s; }
+#tip b { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 560px) {
+  .kpi .v { font-size: 36px; }
+  .hrow { grid-template-columns: 96px 1fr; font-size: 12.5px; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Продуктовая аналитика · сезоны 2023–2026</div>
+    <h1>Русская гравийная серия<br>в цифрах</h1>
+    <p class="lede">Серия как продукт: гонщик — пользователь, старт — сессия, сезон — период. Откуда растёт аудитория, кто возвращается,
+      что в первом сезоне отличает тех, кто остаётся, и как на всё это влияют календарь и география. Период — 2023–2026: с 2023 года проходит
+      тот же набор гонок, а в 2025-м они официально объединены в серию.</p>
+    <div class="route" aria-label="Календарь этапов 2026">
+      <ol id="route"></ol>
+      <div class="route-legend"><span><i style="background:var(--s1)"></i>Северо-Запад</span><span><i style="background:var(--s2)"></i>Центр</span>
+        <span><i style="border:2px dashed var(--ink-3)"></i>вне рейтинга серии</span></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <section id="growth">
+    <div class="head">
+      <div class="eyebrow">Рост</div>
+      <h2>За четыре сезона аудитория выросла в 3,9 раза, и всё больше её возвращается</h2>
+    </div>
+    <div class="card">
+      <div class="chart-title">Уникальные участники по сезонам</div>
+      <div class="chart-sub">Наведите на столбец, чтобы увидеть разбивку. Серые столбцы — предыстория (1–2 гонки в год), в анализ не входят</div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>вернулись с прошлого сезона</span><span><i style="background:var(--s3)"></i>вернулись после перерыва</span><span><i style="background:var(--s2)"></i>новички</span></div>
+      <div class="scroll"><svg id="growthChart" role="img" aria-label="Участники по сезонам"></svg></div>
+    </div>
+    <ul class="takeaways">
+      <li>В 2026 году <b>691 из 1 814</b> участников вернулись с прошлого сезона. В 2023-м таких было 67 из 468.</li>
+      <li>Растёт и частота: <b>1,54 старта</b> на гонщика против 1,15 в 2023-м. 2+ этапа проехали 31% (было 12%).</li>
+      <li>В оба региона ездят уже <b>12%</b> гонщиков против 3% в 2023-м. Самый большой скачок — в 2025-м, год официального запуска серии.</li>
+    </ul>
+  </section>
+
+
+  <section id="geo">
+    <div class="head">
+      <div class="eyebrow">Календарь и география</div>
+      <h2>Серия — это два кластера в 600 км друг от друга</h2>
+      <p class="lede">Северо-Запад: Царь Грейдер, SHULZ, Моддер/Ардор, Fury Road. Центр: Спортмарафон Фест, Gravel Instinct, Покрова.
+        Моддер и Ардор — одна гонка у станции Петяярви, сменившая название в 2025 году; Fury Road проходит в 3 км от неё.</p>
+    </div>
+    <div class="card">
+      <div class="chart-title">Календарь этапов по сезонам</div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Северо-Запад</span><span><i style="background:var(--s2)"></i>Центр</span><span><i style="background:var(--muted-bar)"></i>место не найдено</span><span><i style="background:var(--surface);border:2px solid var(--ink-3);border-radius:50%"></i>вне рейтинга</span></div>
+      <div class="scroll"><svg id="calChart" role="img" aria-label="Календарь этапов"></svg></div>
+    </div>
+    <div class="card">
+      <div class="chart-title">Чем ближе этапы, тем больше у них общих гонщиков</div>
+      <div class="chart-sub">Пары этапов одного сезона, 2023–2026. По горизонтали — расстояние между площадками (лог. шкала), по вертикали — доля общих участников от аудитории меньшего этапа</div>
+      <div class="legend"><span><i style="background:var(--s1);border-radius:50%"></i>этапы одного региона</span><span><i style="background:var(--s2);border-radius:50%"></i>этапы разных регионов</span></div>
+      <div class="scroll"><svg id="pairsChart" role="img" aria-label="Расстояние и общая аудитория"></svg></div>
+    </div>
+    <ul class="takeaways">
+      <li><b>Расстояние объясняет ~70% разброса</b> общей аудитории: внутри региона — около трети общих участников, между регионами — около 10%.</li>
+      <li>В 2024 году Fury Road стоял за неделю до SHULZ — общих участников было 19%. После переноса на август — 34% и 47%. Перенос совпал с запуском серии, поэтому эффект календаря не доказан.</li>
+      <li>Gravel Instinct в 2026 году переехал из-под Покрова в Тверскую область, и общая аудитория с Покровой упала с 39% до 28%.</li>
+      <li><b>Календарь:</b> нынешнее чередование регионов правильное — в каждом регионе этап раз в 2–3 недели. Если поставить подряд сначала один регион, потом другой,
+        этапы одного региона окажутся через неделю, как в 2024 году (19–42% общих участников против 47–64% сейчас). Закрепить: этапы одного региона не чаще раза в 2 недели, без совпадений дат.</li>
+    </ul>
+  </section>
+
+
+  <section id="regions">
+    <div class="head">
+      <div class="eyebrow">Регионы</div>
+      <h2>Кто катается только в Центре, в полный зачёт не попадает</h2>
+      <p class="lede">Полный зачёт серии — 4 рейтинговые гонки. В 2026 году рейтинговых этапов 4 на Северо-Западе и 2 в Центре (Покрова вне рейтинга).
+        Гонщику с Северо-Запада для зачёта ехать никуда не нужно, гонщику из Центра — минимум дважды под Петербург.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="chart-title">Где ездят гонщики</div>
+        <div class="chart-sub">Большинство катается только в своём регионе</div>
+        <div class="legend"><span><i style="background:var(--s1)"></i>только Северо-Запад</span><span><i style="background:var(--muted-bar)"></i>оба региона</span><span><i style="background:var(--s2)"></i>только Центр</span></div>
+        <div class="reg-years" id="regYears"></div>
+      </div>
+      <div class="card">
+        <div class="chart-title">Кто попадает в полный зачёт, 2026</div>
+        <div class="chart-sub">Число гонщиков в каждой группе</div>
+        <div class="reg-rows" id="regRows"></div>
+      </div>
+    </div>
+    <ul class="takeaways">
+      <li>В полном зачёте 2026 года <b>77 человек</b>: 48 ездили в оба региона, 29 — только на Северо-Западе, <b>из 648 гонщиков «только Центр» — никого</b>.</li>
+      <li><b>Предложение:</b> региональные зачёты «Север» (Царь Грейдер, SHULZ, Ардор, Fury Road) и «Центр» (Спортмарафон, Gravel Instinct и Покрова — вернув её в рейтинг) с порогом <b>2 этапа своего региона</b>.
+        Общий зачёт по 4 гонкам остаётся «абсолютом».</li>
+      <li>Порог «2 этапа» совпадает с aha-моментом. По данным 2026 года в борьбе оказались бы <b>143 гонщика в «Центре» и 356 в «Севере»</b> — против 77 в нынешнем полном зачёте.</li>
+    </ul>
+  </section>
+
+  <section id="retention">
+    <div class="head">
+      <div class="eyebrow">Удержание</div>
+      <h2>На следующий сезон возвращается почти каждый второй новичок</h2>
+    </div>
+    <div class="card scroll">
+      <div class="chart-title">Когортный retention</div>
+      <div class="chart-sub">Доля когорты (год первого старта), стартовавшая через N сезонов. Новичок — первый старт в архиве с 2018 года</div>
+      <table class="heat" id="cohortTable"></table>
+    </div>
+    <ul class="takeaways">
+      <li>Retention +1 сезона: <b>35% → 51% → 45%</b>. Удержание выросло, хотя когорты стали в 2,5 раза больше.</li>
+      <li>Просадка у когорты 2025 года (−6 п.п.) объясняется её размером: 854 новичка против 386. Метрику стоит мониторить.</li>
+      <li>Кто остался на второй сезон, тот держится: у когорты 2023 года 35% → 32% → 31%.</li>
+    </ul>
+  </section>
+
+  <section id="aha">
+    <div class="head">
+      <div class="eyebrow">Aha-момент</div>
+      <h2>Кто в первом сезоне проехал вторую гонку, тот почти наверняка вернётся</h2>
+      <p class="lede" id="ahaLede"></p>
+    </div>
+    <div class="aha-grid">
+      <div class="card">
+        <div class="chart-title">Сколько вернулось на следующий сезон</div>
+        <div class="chart-sub">в зависимости от того, сколько гонок новичок проехал в свой первый сезон</div>
+        <div id="ahaMain"></div>
+      </div>
+      <div class="card">
+        <div class="chart-title">Что ещё проверили</div>
+        <div class="chart-sub">влияет ли на возврат что-то кроме числа гонок</div>
+        <ul class="checks" id="ahaChecks"></ul>
+      </div>
+    </div>
+    <ul class="takeaways">
+      <li><b>Что делать:</b> довести новичка до второго старта в том же сезоне — скидка финишёрам на следующий этап своего региона, паспорт серии, зачёт новичков.</li>
+      <li><b>Это не случайность:</b> эффект сохраняется, если учесть год и этап, на который пришёл человек, — шансы вернуться выше в 2,7–2,9 раза.</li>
+      <li><b>Но это может быть самоотбор:</b> две гонки сразу едут более мотивированные люди. Проверить можно A/B-тестом промокода: при ~850 новичках за сезон он заметит рост доли «вторых стартов» от 9 п.п. (19% → 28%).</li>
+    </ul>
+  </section>
+
+  <section id="entry">
+    <div class="head">
+      <div class="eyebrow">Точки входа и экосистема</div>
+      <h2>Этапы по-разному приводят людей в серию</h2>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="chart-title">Возврат новичков по первому этапу</div>
+        <div class="chart-sub" id="entrySub"></div>
+        <div class="hbars" id="entryBars"></div>
+      </div>
+      <div class="card">
+        <div class="chart-title">Воронка дистанций</div>
+        <div class="chart-sub">Новички 2023–2025, в первом сезоне ехавшие только короткую. Окно: первый сезон + следующий</div>
+        <div class="hbars" id="funnelBars"></div>
+        <p class="note" style="margin-top:14px">Короткая дистанция — отдельный продукт, а не ступенька: возвращаются 37% (на длинной — 51%), и лишь каждый пятый из вернувшихся переходит на длинную.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-title">Пересечение аудиторий этапов, сезон 2026</div>
+      <div class="chart-sub">Какая доля участников этапа в строке была и на этапе в столбце. Наведите на ячейку, чтобы подсветить пару</div>
+      <div class="scroll"><table class="heat ov" id="overlapTable"></table></div>
+    </div>
+    <ul class="takeaways">
+      <li>Лучшие «точки входа» — <b>Покрова (55%)</b> и <b>Царь Грейдер (51%)</b>, худшая — Спортмарафон Фест (34%). Лидеры есть в обоих регионах.</li>
+      <li>Спортмарафон — мультиспортивный фестиваль с короткими дистанциями, он приводит много разовых участников.</li>
+    </ul>
+  </section>
+
+
+  <section id="gender">
+    <div class="head">
+      <div class="eyebrow">Кто гоняется</div>
+      <h2>Женщин 17–19%, и на короткой дистанции они возвращаются реже</h2>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="chart-title">Доля женщин среди стартов, 2023–2026</div>
+        <div class="hbars" id="gDist" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <div class="chart-title">Возврат новичков на следующий сезон</div>
+        <div class="chart-sub">по первой дистанции и полу</div>
+        <div class="hbars" id="gRet"></div>
+      </div>
+    </div>
+    <ul class="takeaways">
+      <li>На длинной дистанции женщины возвращаются так же, как мужчины (<b>51% и 50%</b>). Разрыв только на короткой: <b>31% против 39%</b>.</li>
+      <li>Точка роста — удержание женщин, пришедших на короткую: отдельный зачёт, женские группы, понятная следующая цель после первой гонки.</li>
+      <li>Возраст проанализировать нельзя: в протоколах его нет, а в карточках гонщиков год рождения не заполнен.</li>
+    </ul>
+  </section>
+
+
+  <section id="speed">
+    <div class="head">
+      <div class="eyebrow">Трассы</div>
+      <h2>Царь Грейдер — почти шоссе, короткие дистанции — для новичков</h2>
+    </div>
+    <div class="card">
+      <div class="chart-title">Средняя скорость финишёров, 2026</div>
+      <div class="chart-sub">Медиана (точка) и межквартильный размах (полоса), км/ч. Только дистанции с известным километражем</div>
+      <div class="scroll"><svg id="speedChart" role="img" aria-label="Скорость по дистанциям"></svg></div>
+    </div>
+  </section>
+
+  <section id="summary">
+    <div class="head">
+      <div class="eyebrow">Итоги</div>
+      <h2>Что делать организаторам</h2>
+    </div>
+    <div class="sum-grid">
+      <div class="card sum"><div class="sum-n">×2,7</div><b>Второй старт в первом сезоне</b><p>Главный рычаг удержания. Проверить A/B-тестом промокода на следующий этап своего региона.</p></div>
+      <div class="card sum"><div class="sum-n">0 из 648</div><b>Гонщиков «только Центр» в полном зачёте</b><p>Ввести региональные зачёты «Север» и «Центр» с порогом 2 этапа и вернуть Покрову в рейтинг.</p></div>
+      <div class="card sum"><div class="sum-n">2–3 нед.</div><b>Между этапами одного региона</b><p>Сохранить чередование регионов в календаре, не ставить этапы одного региона подряд.</p></div>
+      <div class="card sum"><div class="sum-n">34% vs 55%</div><b>Возврат после Спортмарафона и Покровы</b><p>Разобрать, что лидеры делают после гонки, и перенести практики на остальные этапы.</p></div>
+      <div class="card sum"><div class="sum-n">31% vs 39%</div><b>Женщины на короткой дистанции</b><p>Растить удержание короткой дистанции как отдельного продукта, в первую очередь — у женщин.</p></div>
+      <div class="card sum idea"><div class="sum-n">идея</div><b>Онлайн-квалификации для других регионов</b><p>Сезон онлайн-гонок в Strava (например, «Поволжская гравийная серия»), победители получают бесплатный слот на этап РГС.
+        Цель — привести гонщиков из регионов, где этапов нет. Метрики: сколько победителей приехали и вернулись ли они на второй этап.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="cols2">
+      <p><b>Данные.</b> Открытый архив протоколов <a href="https://gravelseries.ru/results" target="_blank" rel="noopener">gravelseries.ru</a>:
+        <span id="totals"></span>. Гонщики сведены по нормализованному имени: регистр, ё/е, отчества, «Дима → Дмитрий». Проверка по ID сайта:
+        не склеен 1 гонщик из 2 450.</p>
+      <p><b>Ограничения.</b> Тёзки (~0,3%) считаются одним человеком. Сходы и неявки есть не во всех протоколах. Места и даты этапов собраны вручную
+        по сайтам и каналам гонок; часть координат приблизительна, место Gravel Instinct 2023 и Redline 2026 не найдено. Возраста, места жительства
+        и цены слота в данных нет, поэтому рекомендации — гипотезы для проверки, а не доказанная причинность.</p>
+    </div>
+    <p class="eyebrow">Царегородский Александр · пет-проект аналитика данных · Python · DuckDB · SQL · statsmodels</p>
+  </footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const D = /*__DATA__*/null;
+const fmt = n => n.toLocaleString("ru-RU");
+const pct = (v, d = 0) => (v * 100).toFixed(d).replace(".", ",") + "%";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+function bindTip(el, html) {
+  const show = e => { tip.innerHTML = html; tip.style.opacity = 1; move(e); };
+  const move = e => {
+    const p = e.touches ? e.touches[0] : e;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = p.clientX + 14, y = p.clientY + 14;
+    if (x + w > innerWidth - 8) x = p.clientX - w - 14;
+    if (y + h > innerHeight - 8) y = p.clientY - h - 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  };
+  el.addEventListener("mouseenter", show);
+  el.addEventListener("mousemove", move);
+  el.addEventListener("mouseleave", () => tip.style.opacity = 0);
+  el.addEventListener("touchstart", show, { passive: true });
+}
+document.addEventListener("touchstart", e => { if (!e.target.closest("[data-tip]")) tip.style.opacity = 0; }, { passive: true });
+const svgEl = (tag, attrs, parent) => {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  parent && parent.appendChild(n);
+  return n;
+};
+
+/* ---------- route + KPIs ---------- */
+const regColor = r => r === "Северо-Запад" ? "var(--s1)" : r === "Центр" ? "var(--s2)" : "var(--muted-bar)";
+const dm = d => d.slice(8, 10) + "." + d.slice(5, 7);
+const rated = (y, e) => !D.rating[y] || D.rating[y].includes(e);   // 2023: рейтинга ещё не было
+// Redline есть в архиве протоколов, но не входит ни в рейтинг, ни в календарь серии — в шапку не выводим
+document.getElementById("route").innerHTML = D.venues.filter(v => v.year === 2026 && v.event !== "Redline").map(v =>
+  `<li class="${rated(2026, v.event) ? "" : "off"}" style="--dot:${regColor(v.macro_region)}"><span class="eyebrow" style="font-size:11px">${dm(v.date)}</span><b>${v.event.replace(" Gravel Weekend", "")}</b>${rated(2026, v.event) ? "" : '<span class="tag">вне рейтинга</span>'}</li>`).join("");
+
+const SALL = D.season, S = SALL.filter(s => s.year >= 2023), last = S[S.length - 1], prev = S[S.length - 2];
+const crossOf = y => (D.cross.find(c => c.year === y) || {}).cross_region_share;
+const coh25 = D.cohort.find(c => c.cohort === 2025 && c.season_n === 1);
+const kpis = [
+  [fmt(last.riders), "уникальных участников в 2026", `+${Math.round((last.riders / prev.riders - 1) * 100)}% к 2025`],
+  [fmt(last.starts), "стартов за сезон", `${last.starts_per_rider.toString().replace(".", ",")} на гонщика`],
+  [pct(coh25.retention), "новичков 2025 вернулись в 2026", "retention +1 сезона"],
+  [pct(last.multi_event_share), "проехали 2+ этапа", "в 2023 было " + pct(S.find(s => s.year === 2023).multi_event_share)],
+  [pct(crossOf(2026)), "ездят в оба региона", "в 2023 было " + pct(crossOf(2023))],
+];
+document.getElementById("kpis").innerHTML = kpis.map(([v, l, d]) =>
+  `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="d">${d}</div></div>`).join("");
+document.getElementById("totals").textContent =
+  `${D.totals.events} этапов, ${fmt(D.totals.results)} результатов, ${fmt(D.totals.riders)} гонщиков после сведения дублей`;
+
+/* ---------- growth (stacked bars) ---------- */
+(function () {
+  const svg = document.getElementById("growthChart");
+  const W = 1040, H = 320, m = { t: 26, r: 8, b: 46, l: 44 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = "100%"; svg.style.minWidth = "560px";
+  const max = 2000, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const y = v => m.t + ih - v / max * ih, bw = iw / SALL.length;
+  for (let v = 0; v <= max; v += 500) {
+    svgEl("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--line)" }, svg);
+    svgEl("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--ink-3)" }, svg).textContent = fmt(v);
+  }
+  SALL.forEach((s, i) => {
+    const x = m.l + i * bw + bw * .18, w = bw * .64;
+    const hist = s.year < 2023;
+    const parts = hist ? [["riders", "var(--muted-bar)"]] : [["retained_from_prev", "var(--s1)"], ["resurrected", "var(--s3)"], ["new_riders", "var(--s2)"]];
+    let acc = 0;
+    const g = svgEl("g", { "data-tip": 1 }, svg);
+    parts.forEach(([k, c], j) => {
+      const v = s[k]; if (!v) return;
+      const top = y(acc + v), h = y(acc) - top;
+      const isTop = parts.slice(j + 1).every(([k2]) => !s[k2]);
+      svgEl("rect", { x, y: top, width: w, height: Math.max(h - 2, 0.5), fill: c, rx: isTop ? 4 : 0 }, g);
+      acc += v;
+    });
+    svgEl("rect", { x: x - 6, y: m.t, width: w + 12, height: ih, fill: "transparent" }, g);
+    svgEl("text", { x: x + w / 2, y: y(s.riders) - 8, "text-anchor": "middle", "font-size": 13.5, "font-weight": 700, fill: "var(--ink)" }, svg).textContent = fmt(s.riders);
+    svgEl("text", { x: x + w / 2, y: H - m.b + 20, "text-anchor": "middle", "font-size": 13, fill: "var(--ink-2)" }, svg).textContent = s.year;
+    svgEl("text", { x: x + w / 2, y: H - m.b + 37, "text-anchor": "middle", "font-size": 11, fill: "var(--ink-3)" }, svg).textContent = s.n_events + " эт.";
+    if (i === SALL.findIndex(t => t.year === 2023)) {
+      svgEl("line", { x1: x - bw * .18, x2: x - bw * .18, y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-dasharray": "4 4" }, svg);
+      svgEl("text", { x: x - bw * .18 + 8, y: m.t + 10, "font-size": 12, fill: "var(--ink-2)" }, svg).textContent = "период анализа →";
+    }
+    if (hist) { bindTip(g, `<b>${s.year}</b> · предыстория, ${s.n_events} эт.<br>Участников: <b>${fmt(s.riders)}</b>`); return; }
+    bindTip(g, `<b>${s.year}</b> · ${s.n_events} эт.<br>Участников: <b>${fmt(s.riders)}</b> · стартов: ${fmt(s.starts)}<br>
+      Вернулись с прошлого: ${fmt(s.retained_from_prev)}<br>После перерыва: ${fmt(s.resurrected)}<br>Новички: ${fmt(s.new_riders)}<br>
+      2+ этапа: ${pct(s.multi_event_share)} · женщины: ${pct(s.female_share)}`);
+  });
+})();
+
+/* ---------- heat helpers ---------- */
+const heatBg = (v, max) => `rgba(${css("--heat")}, ${Math.min(v / max, 1) * .92 + .06})`;
+const heatFg = (v, max) => v / max > .5 ? "#fff" : "var(--ink)";
+
+/* ---------- cohort table ---------- */
+(function () {
+  const t = document.getElementById("cohortTable");
+  const cohorts = [...new Set(D.cohort.map(c => c.cohort))];
+  const maxN = Math.max(...D.cohort.map(c => c.season_n));
+  let h = "<thead><tr><th></th>" + Array.from({ length: maxN }, (_, i) => `<th>+${i + 1}</th>`).join("") + "</tr></thead><tbody>";
+  cohorts.forEach(c => {
+    const rows = D.cohort.filter(r => r.cohort === c);
+    const n0 = rows.find(r => r.season_n === 0).riders;
+    h += `<tr><th>${c} <span style="color:var(--ink-3);font-family:var(--f-mono);font-size:11px">n=${fmt(n0)}</span></th>`;
+    for (let k = 1; k <= maxN; k++) {
+      const r = rows.find(r => r.season_n === k);
+      h += r ? `<td data-tip data-c="${c}" data-k="${k}" style="background:${heatBg(r.retention, .55)};color:${heatFg(r.retention, .55)}">${pct(r.retention)}</td>`
+             : `<td class="empty"></td>`;
+    }
+    h += "</tr>";
+  });
+  t.innerHTML = h + "</tbody>";
+  t.querySelectorAll("td[data-tip]").forEach(td => {
+    const r = D.cohort.find(x => x.cohort == td.dataset.c && x.season_n == td.dataset.k);
+    bindTip(td, `Когорта <b>${r.cohort}</b>, сезон ${r.year ?? r.cohort + r.season_n}<br>Стартовали: <b>${fmt(r.riders)}</b> (${pct(r.retention)} когорты)`);
+  });
+})();
+
+/* ---------- aha ---------- */
+(function () {
+  const A = D.aha, P = Object.fromEntries(A.panels.map(p => [p.title, p.bars]));
+  document.getElementById("ahaLede").textContent =
+    `Новички 2023–2025 годов, ${fmt(A.n)} человек. В среднем на следующий сезон возвращается ${pct(A.base)}, но всё решает, сколько гонок человек проехал в первый сезон.`;
+  const words = { "1": "1 гонка", "2": "2 гонки", "3+": "3 и больше" };
+  document.getElementById("ahaMain").innerHTML = P["Стартов в первом сезоне"].map(b =>
+    `<div class="aha-row" data-tip data-n="${b.n}" data-r="${b.rate}" data-l="${words[b.label]}">
+       <div class="lbl">${words[b.label]}<small>${fmt(b.n)} чел.</small></div>
+       <div class="aha-track"><div class="aha-bar" style="width:${b.rate * 100}%;background:${b.label === "1" ? "var(--muted-bar)" : "var(--s1)"}">${pct(b.rate)}</div></div>
+     </div>`).join("") + `<div class="aha-scale"><span>0%</span><span>50%</span><span>100%</span></div>`;
+  document.querySelectorAll("#ahaMain .aha-row").forEach(r => bindTip(r,
+    `<b>${r.dataset.l} в первом сезоне</b><br>Вернулись: <b>${pct(+r.dataset.r, 1)}</b> из ${fmt(+r.dataset.n)}`));
+  const q = P["Квартиль места"], d = P["Первая дистанция"], g = P["Пол"];
+  const fast = q.slice(0, 3).reduce((s, b) => s + b.rate * b.n, 0) / q.slice(0, 3).reduce((s, b) => s + b.n, 0);
+  const checks = [
+    ["−", "var(--s2)", `<b>Финиш в хвосте протокола</b> снижает шансы: возвращаются ${pct(q[3].rate)} против ${pct(fast)} у остальных. Плохой первый опыт — отдельная проблема.`],
+    ["≈", "var(--muted-bar)", `<b>Длинная дистанция</b>: ${pct(d[1].rate)} против ${pct(d[0].rate)} у короткой, но разница объясняется этапом, на который пришёл человек, а не дистанцией.`],
+    ["≈", "var(--muted-bar)", `<b>Пол и регион</b> не влияют: женщины ${pct(g[0].rate)}, мужчины ${pct(g[1].rate)} — разница статистически незначима.`],
+  ];
+  document.getElementById("ahaChecks").innerHTML = checks.map(([m, c, t]) =>
+    `<li><span class="mk" style="background:${c}">${m}</span><span>${t}</span></li>`).join("");
+})();
+
+/* ---------- entry points + funnel ---------- */
+function hbars(el, rows, max, base) {
+  el.innerHTML = rows.map(r => `<div class="hrow" data-tip><div class="name">${r.name}</div><div class="htrack">
+      <div class="hbar" style="width:${r.v / max * 100}%;background:${r.color}"><span style="left:${r.v / max * 100}%">${r.label}<small>${r.small}</small></span></div>
+      ${base != null ? `<div class="hbase" style="left:${base / max * 100}%"></div>` : ""}</div></div>`).join("");
+  el.querySelectorAll(".hrow").forEach((n, i) => bindTip(n, rows[i].tip));
+}
+(function () {
+  const E = D.entry;
+  document.getElementById("entrySub").textContent = `Новички 2023–2025, доля вернувшихся на следующий сезон. Пунктир — среднее ${pct(E.base)}`;
+  hbars(document.getElementById("entryBars"), E.rows.map(r => ({
+    name: r.event === "Покрова" ? "Покрова · вне рейтинга с 2026" : r.event, v: r.rate, label: pct(r.rate), small: "n=" + fmt(r.n),
+    color: r.rate >= E.base ? "var(--s1)" : "var(--muted-bar)",
+    tip: `<b>${r.event}</b> как первый этап<br>Вернулись: <b>${pct(r.rate, 1)}</b> из ${fmt(r.n)} новичков`,
+  })), .75, E.base);
+  const F = D.funnel, f0 = F[0].n;
+  hbars(document.getElementById("funnelBars"), F.map((s, i) => ({
+    name: s.step, v: s.n, label: fmt(s.n), small: pct(s.n / f0),
+    color: i === 2 ? "var(--s2)" : "var(--s1)",
+    tip: `<b>${s.step}</b><br>${fmt(s.n)} человек · ${pct(s.n / f0, 1)} от начала` + (i ? `<br>${pct(s.n / F[i - 1].n, 1)} от предыдущего шага` : ""),
+  })), f0 * 1.3);
+})();
+
+/* ---------- overlap matrix ---------- */
+(function () {
+  const t = document.getElementById("overlapTable");
+  const ev = D.eventSizes.map(e => e.event), size = Object.fromEntries(D.eventSizes.map(e => [e.event, e.riders]));
+  const get = (a, b) => D.overlap.find(o => o.event_a === a && o.event_b === b);
+  let h = "<thead><tr><th></th>" + ev.map(e => `<th>${e}</th>`).join("") + "</tr></thead><tbody>";
+  ev.forEach((a, i) => {
+    h += `<tr><th>${a} <span style="color:var(--ink-3);font-family:var(--f-mono);font-size:11px">${size[a]}</span></th>`;
+    ev.forEach((b, j) => {
+      if (a === b) { h += `<td class="self" data-i="${i}" data-j="${j}">—</td>`; return; }
+      const o = get(a, b), v = o ? o.share_of_a : 0;
+      h += `<td data-tip data-i="${i}" data-j="${j}" style="background:${heatBg(v, .65)};color:${heatFg(v, .65)}">${pct(v)}</td>`;
+    });
+    h += "</tr>";
+  });
+  t.innerHTML = h + "</tbody>";
+  t.querySelectorAll("td[data-tip]").forEach(td => {
+    const a = ev[td.dataset.i], b = ev[td.dataset.j], o = get(a, b) || { shared_riders: 0, share_of_a: 0 };
+    const back = get(b, a) || { share_of_a: 0 };
+    bindTip(td, `<b>${a} → ${b}</b><br>${fmt(o.shared_riders)} общих гонщиков<br>${pct(o.share_of_a)} участников «${a}»<br>${pct(back.share_of_a)} участников «${b}»`);
+    td.addEventListener("mouseenter", () => {
+      t.classList.add("hl");
+      t.querySelectorAll("td").forEach(c => c.classList.toggle("on",
+        (c.dataset.i === td.dataset.i && c.dataset.j === td.dataset.j) || (c.dataset.i === td.dataset.j && c.dataset.j === td.dataset.i)));
+    });
+    td.addEventListener("mouseleave", () => t.classList.remove("hl"));
+  });
+})();
+
+
+/* ---------- calendar ---------- */
+(function () {
+  const svg = document.getElementById("calChart");
+  const years = [2023, 2024, 2025, 2026];
+  const W = 1040, rowH = 62, m = { t: 22, r: 20, b: 34, l: 60 }, H = m.t + m.b + rowH * years.length;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = "100%"; svg.style.minWidth = "720px";
+  const doy = d => { const t = new Date(d + "T00:00:00Z"); return (t - Date.UTC(t.getUTCFullYear(), 0, 0)) / 864e5; };
+  const lo = 150, hi = 250, x = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+  [["июнь", 152], ["июль", 182], ["август", 213], ["сентябрь", 244]].forEach(([n, d]) => {
+    svgEl("line", { x1: x(d), x2: x(d), y1: m.t - 10, y2: H - m.b, stroke: "var(--line)" }, svg);
+    svgEl("text", { x: x(d), y: H - m.b + 22, "text-anchor": "middle", "font-size": 12, fill: "var(--ink-3)" }, svg).textContent = n;
+  });
+  years.forEach((yr, i) => {
+    const cy = m.t + i * rowH + rowH / 2;
+    svgEl("line", { x1: m.l, x2: W - m.r, y1: cy, y2: cy, stroke: "var(--line)" }, svg);
+    svgEl("text", { x: m.l - 12, y: cy + 4, "text-anchor": "end", "font-size": 13, fill: "var(--ink-2)" }, svg).textContent = yr;
+    const vs = D.venues.filter(v => v.year === yr);
+    const count = {}; vs.forEach(v => count[v.date] = (count[v.date] || 0) + 1);
+    vs.forEach((v, j) => {
+      const clash = count[v.date] > 1, dy = clash ? (v.macro_region === "Северо-Запад" ? -7 : 7) : 0;
+      const g = svgEl("g", { "data-tip": 1 }, svg);
+      const cx = x(doy(v.date));
+      if (v.date_quality === "approx_late_july")
+        svgEl("rect", { x: cx - 6, y: cy + dy - 6, width: 12, height: 12, transform: `rotate(45 ${cx} ${cy + dy})`, fill: regColor(v.macro_region), stroke: "var(--surface)", "stroke-width": 2 }, g);
+      else
+        svgEl("circle", rated(yr, v.event)
+          ? { cx, cy: cy + dy, r: 7, fill: regColor(v.macro_region), stroke: "var(--surface)", "stroke-width": 2 }
+          : { cx, cy: cy + dy, r: 6, fill: "var(--surface)", stroke: regColor(v.macro_region), "stroke-width": 2.5 }, g);
+      const up = clash ? dy < 0 : j % 2 === 0;
+      svgEl("text", { x: cx, y: cy + dy + (up ? -13 : 22), "text-anchor": "middle", "font-size": 11.5, fill: "var(--ink-2)" }, g)
+        .textContent = v.event.replace(" Gravel Weekend", "").replace("Спортмарафон Фест", "Спортмарафон").replace("Gravel Instinct", "G. Instinct");
+      bindTip(g, `<b>${v.event}</b> · ${dm(v.date)}.${yr}${v.date_quality === "approx_late_july" ? " (приблизительно)" : ""}${rated(yr, v.event) ? "" : " · вне рейтинга"}<br>${v.venue}<br>${v.region || ""}${clash ? "<br><b>В этот день был ещё один этап</b>" : ""}`);
+    });
+  });
+})();
+
+/* ---------- distance vs shared audience ---------- */
+(function () {
+  const svg = document.getElementById("pairsChart"), P = D.pairs;
+  const W = 1040, H = 380, m = { t: 14, r: 20, b: 44, l: 56 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = "100%"; svg.style.minWidth = "620px";
+  const lx = v => Math.log10(v + 1), x0 = lx(1), x1 = lx(1000);
+  const x = v => m.l + (lx(v) - x0) / (x1 - x0) * (W - m.l - m.r), y = v => m.t + (1 - v / 0.7) * (H - m.t - m.b);
+  [0, .1, .2, .3, .4, .5, .6, .7].forEach(v => {
+    svgEl("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--line)" }, svg);
+    svgEl("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--ink-3)" }, svg).textContent = pct(v);
+  });
+  [1, 3, 10, 30, 100, 300, 1000].forEach(v =>
+    svgEl("text", { x: x(v), y: H - m.b + 20, "text-anchor": "middle", "font-size": 12, fill: "var(--ink-3)" }, svg).textContent = fmt(v) + " км");
+  P.forEach(p => {
+    const same = p.region_a === p.region_b, g = svgEl("g", { "data-tip": 1 }, svg);
+    svgEl("circle", { cx: x(p.km), cy: y(p.share_of_smaller), r: 11, fill: "transparent" }, g);
+    svgEl("circle", { cx: x(p.km), cy: y(p.share_of_smaller), r: 6, fill: same ? "var(--s1)" : "var(--s2)", stroke: "var(--surface)", "stroke-width": 1.5 }, g);
+    bindTip(g, `<b>${p.event_a} – ${p.event_b}</b>, ${p.year}<br>${fmt(Math.round(p.km))} км · ${p.gap_days} дн. между этапами<br>Общих гонщиков: <b>${fmt(p.shared_riders)}</b> (${pct(p.share_of_smaller)} аудитории меньшего этапа)`);
+  });
+})();
+
+
+/* ---------- regions ---------- */
+(function () {
+  const R = D.regions, groups = [["только Северо-Запад", "var(--s1)"], ["оба региона", "var(--muted-bar)"], ["только Центр", "var(--s2)"]];
+  const get = (y, g) => R.find(r => r.year === y && r.grp === g) || { riders: 0, full_standing: 0 };
+  const years = [...new Set(R.map(r => r.year))];
+  const tot = y => groups.reduce((s, [g]) => s + get(y, g).riders, 0);
+  const max = Math.max(...years.map(tot));
+  const box = document.getElementById("regYears");
+  box.innerHTML = years.map(y => `<div class="ry"><div class="ry-bars"><div class="ry-col" data-y="${y}"><span>${fmt(tot(y))}</span>
+      <div class="ry-stack" style="height:${tot(y) / max * 100}%">${groups.slice().reverse().map(([g, c]) =>
+        `<i data-tip data-g="${g}" data-v="${get(y, g).riders}" style="flex:${get(y, g).riders};background:${c}"></i>`).join("")}</div></div></div>
+      <div class="ry-y">${y}</div></div>`).join("");
+  box.querySelectorAll("i[data-tip]").forEach(el => bindTip(el, `<b>${el.dataset.g}</b><br>${fmt(+el.dataset.v)} гонщиков`));
+
+  const rows = [["все гонщики", "riders"], ["в полном зачёте", "full_standing"]];
+  const rb = document.getElementById("regRows");
+  rb.innerHTML = rows.map(([label, k]) => {
+    const vals = groups.map(([g]) => get(2026, g)[k]), sum = vals.reduce((a, b) => a + b, 0);
+    return `<div class="rr" data-tip data-l="${label}" data-v="${vals.join("|")}"><div class="rr-l">${label}</div><div class="rr-bar">${groups.map(([g, c], i) =>
+      vals[i] ? `<i style="width:${vals[i] / sum * 100}%;background:${c}">${fmt(vals[i])}</i>` : "").join("")}</div></div>`;
+  }).join("");
+  rb.querySelectorAll(".rr").forEach(el => {
+    const v = el.dataset.v.split("|");
+    bindTip(el, `<b>${el.dataset.l}, 2026</b><br>${groups.map(([g], i) => `${g}: ${fmt(+v[i])}`).join("<br>")}`);
+  });
+})();
+
+
+/* ---------- gender ---------- */
+(function () {
+  const gd = D.genderDist, gr = D.genderRet;
+  hbars(document.getElementById("gDist"), ["короткая", "длинная"].map(k => {
+    const r = gd.find(x => x.distance === k);
+    return { name: k + " дистанция", v: r.female_share, label: pct(r.female_share), small: "", color: "var(--s2)",
+             tip: `<b>${k} дистанция</b><br>Женщин среди стартов: ${pct(r.female_share, 1)}` };
+  }), 0.4);
+  const rows = [];
+  ["длинная", "короткая"].forEach(dist => ["F", "M"].forEach(g => {
+    const r = gr.find(x => x.distance === dist && x.gender === g);
+    rows.push({ name: `${dist}, ${g === "F" ? "женщины" : "мужчины"}`, v: r.rate, label: pct(r.rate), small: "n=" + fmt(r.n),
+                color: g === "F" ? "var(--s2)" : "var(--s1)",
+                tip: `<b>${dist} дистанция, ${g === "F" ? "женщины" : "мужчины"}</b><br>Вернулись: ${pct(r.rate, 1)} из ${fmt(r.n)}` });
+  }));
+  hbars(document.getElementById("gRet"), rows, 0.75);
+})();
+
+/* ---------- speed dot plot ---------- */
+(function () {
+  const svg = document.getElementById("speedChart"), rows = D.speed;
+  const W = 1040, rh = 30, m = { t: 10, r: 24, b: 34, l: 300 }, H = m.t + m.b + rows.length * rh;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = "100%"; svg.style.minWidth = "620px";
+  const lo = 10, hi = 40, x = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+  for (let v = lo; v <= hi; v += 5) {
+    svgEl("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, stroke: "var(--line)" }, svg);
+    svgEl("text", { x: x(v), y: H - m.b + 20, "text-anchor": "middle", "font-size": 12, fill: "var(--ink-3)" }, svg).textContent = v + " км/ч";
+  }
+  rows.forEach((r, i) => {
+    const cy = m.t + i * rh + rh / 2;
+    const g = svgEl("g", { "data-tip": 1 }, svg);
+    svgEl("rect", { x: 0, y: cy - rh / 2, width: W, height: rh, fill: "transparent" }, g);
+    svgEl("text", { x: m.l - 14, y: cy + 4.5, "text-anchor": "end", "font-size": 13, fill: "var(--ink-2)" }, g).textContent = `${r.event} · ${r.race}`;
+    svgEl("rect", { x: x(r.q1), y: cy - 5, width: x(r.q3) - x(r.q1), height: 10, rx: 5, fill: "var(--s1)", opacity: .28 }, g);
+    svgEl("circle", { cx: x(r.med), cy, r: 6, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2 }, g);
+    svgEl("text", { x: x(r.q3) + 10, y: cy + 4.5, "font-size": 12, fill: "var(--ink-3)" }, g).textContent = r.med.toFixed(1).replace(".", ",");
+    bindTip(g, `<b>${r.event} · ${r.race}</b><br>Медиана: <b>${r.med.toFixed(1)} км/ч</b><br>IQR: ${r.q1.toFixed(1)}–${r.q3.toFixed(1)} км/ч<br>Быстрейший: ${r.top.toFixed(1)} км/ч · финишёров: ${r.n}`);
+  });
+})();
+</script>
