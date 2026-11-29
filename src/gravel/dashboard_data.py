@@ -21,8 +21,9 @@ first AS (SELECT rider_id, MIN(year) AS fy FROM act GROUP BY 1),
 fs AS (
     SELECT a.rider_id, f.fy, ANY_VALUE(a.gender) AS gender, COUNT(*) AS starts,
            BOOL_OR(a.is_long) AS any_long, MEDIAN(a.pct_rank) AS med_pct,
-           ARG_MIN(a.event_id, a.result_id) AS first_event
+           ARG_MIN(a.event_id, (v.race_date, a.result_id)) AS first_event
     FROM act a JOIN first f ON f.rider_id = a.rider_id AND a.year = f.fy
+    LEFT JOIN dim_venue v ON v.event_id = a.event_id
     GROUP BY 1, 2
 ),
 ret AS (SELECT DISTINCT rider_id, year FROM act)
@@ -72,7 +73,7 @@ def build() -> dict:
         "rows": [{"event": k, "rate": round(float(r["mean"]), 4), "n": int(r["size"])} for k, r in eg.iterrows()],
     }
 
-    overlap = q("SELECT event_a, event_b, shared_riders, share_of_a FROM mart_event_overlap WHERE year = 2026")
+    overlap = q("SELECT event_a, event_b, shared_riders, share_of_a FROM mart_event_overlap WHERE year = 2026 ORDER BY event_a, event_b")
     sizes = q("""SELECT e.event_name AS event, COUNT(DISTINCT r.rider_id) AS riders
                  FROM fct_result r JOIN dim_event e ON e.event_id = r.event_id
                  WHERE r.year = 2026 AND r.status <> 'dns' GROUP BY 1 ORDER BY 2 DESC""")
@@ -101,7 +102,8 @@ def build() -> dict:
                           v.venue, v.region, v.macro_region, v.lat, v.lon
                    FROM dim_venue v JOIN dim_event e ON e.event_id = v.event_id ORDER BY v.race_date""")
     pairs = q("""SELECT year, event_a, event_b, shared_riders, share_of_smaller, region_a, region_b, gap_days, km
-                 FROM mart_event_pairs WHERE km IS NOT NULL""").round(3)
+                 FROM mart_event_pairs WHERE km IS NOT NULL
+                 ORDER BY year, event_a, event_b""").round(3)
     cross = q("""SELECT year, AVG((n_reg >= 2)::INT) AS cross_region_share FROM (
                    SELECT r.year, r.rider_id, COUNT(DISTINCT v.macro_region) AS n_reg
                    FROM fct_result r JOIN dim_venue v ON v.event_id = r.event_id
