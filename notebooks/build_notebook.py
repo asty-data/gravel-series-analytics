@@ -36,11 +36,13 @@ md("""
 
 code("""
 import json
+import logging
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)  # без предупреждений о шрифтах
 import matplotlib.ticker as mtick
 import statsmodels.formula.api as smf
 from statsmodels.stats.power import NormalIndPower
