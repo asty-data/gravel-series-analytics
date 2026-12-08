@@ -14,7 +14,7 @@
 
 **Стек:** Python (pandas, statsmodels) · DuckDB + SQL · matplotlib · Jupyter · HTML/JS-дашборд
 
-📓 [Ноутбук с анализом](notebooks/analysis.ipynb) · 📊 [Интерактивный дашборд](https://oiltsar.github.io/gravel-series-analytics/dashboard/) · 🖥 [Презентация (PDF)](presentation/Presentation_RGS.pdf)
+📓 [Ноутбук с анализом](notebooks/analysis.ipynb) · 📊 [Интерактивный дашборд](https://asty-data.github.io/gravel-series-analytics/dashboard/) · 🖥 [Презентация (PDF)](presentation/Presentation_RGS.pdf)
 
 ## Чем закончилось
 
